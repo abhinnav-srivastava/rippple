@@ -1,0 +1,341 @@
+Metadata-Version: 2.4
+Name: rippleit
+Version: 1.0.0
+Summary: Advanced Code Impact Analysis Tool
+Home-page: https://github.com/rippleit/rippleit
+Author: RippleIt Team
+Author-email: team@rippleit.dev
+Project-URL: Bug Reports, https://github.com/rippleit/rippleit/issues
+Project-URL: Source, https://github.com/rippleit/rippleit
+Project-URL: Documentation, https://rippleit.readthedocs.io/
+Keywords: code analysis,impact analysis,static analysis,kotlin,java,dependencies,ripple effect
+Classifier: Development Status :: 4 - Beta
+Classifier: Intended Audience :: Developers
+Classifier: License :: OSI Approved :: MIT License
+Classifier: Operating System :: OS Independent
+Classifier: Programming Language :: Python :: 3
+Classifier: Programming Language :: Python :: 3.8
+Classifier: Programming Language :: Python :: 3.9
+Classifier: Programming Language :: Python :: 3.10
+Classifier: Programming Language :: Python :: 3.11
+Classifier: Programming Language :: Python :: 3.12
+Classifier: Topic :: Software Development :: Quality Assurance
+Classifier: Topic :: Software Development :: Testing
+Classifier: Topic :: Software Development :: Libraries :: Python Modules
+Requires-Python: >=3.8
+Description-Content-Type: text/markdown
+Requires-Dist: pyyaml>=6.0
+Requires-Dist: psutil>=5.9.0
+Requires-Dist: colorama>=0.4.4
+Requires-Dist: tqdm>=4.64.0
+Requires-Dist: rich>=13.0.0
+Requires-Dist: GitPython>=3.1.30
+Requires-Dist: requests>=2.28.0
+Requires-Dist: Jinja2>=3.1.0
+Requires-Dist: MarkupSafe>=2.1.0
+Requires-Dist: loguru>=0.7.0
+Requires-Dist: python-dotenv>=1.0.0
+Requires-Dist: watchdog>=3.0.0
+Provides-Extra: dev
+Requires-Dist: pytest>=7.0.0; extra == "dev"
+Requires-Dist: pytest-cov>=4.0.0; extra == "dev"
+Requires-Dist: black>=22.0.0; extra == "dev"
+Requires-Dist: flake8>=5.0.0; extra == "dev"
+Requires-Dist: mypy>=1.0.0; extra == "dev"
+Provides-Extra: security
+Requires-Dist: bandit>=1.7.0; extra == "security"
+Requires-Dist: safety>=2.0.0; extra == "security"
+Provides-Extra: performance
+Requires-Dist: memory-profiler>=0.60.0; extra == "performance"
+Requires-Dist: line-profiler>=4.0.0; extra == "performance"
+Dynamic: author
+Dynamic: author-email
+Dynamic: classifier
+Dynamic: description
+Dynamic: description-content-type
+Dynamic: home-page
+Dynamic: keywords
+Dynamic: project-url
+Dynamic: provides-extra
+Dynamic: requires-dist
+Dynamic: requires-python
+Dynamic: summary
+
+# 🔍 RippleIt - Advanced Code Impact Analysis Tool
+
+**Professional-grade impact analysis for Kotlin, Java, and other projects**
+
+[![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Build Status](https://img.shields.io/badge/build-passing-brightgreen.svg)](https://github.com/rippleit/rippleit)
+
+## 🎯 What is RippleIt?
+
+RippleIt is a comprehensive code impact analysis tool that combines **multiple analysis techniques** to provide accurate, detailed insights into how code changes affect your project. It's designed specifically for teams working with Kotlin, Java, and other JVM languages.
+
+### ✨ Key Features
+
+- **🔬 Multiple Analysis Techniques**: Combines 8 different analysis approaches for maximum accuracy
+- **⚡ Fast & Parallel**: Runs analysis techniques in parallel for optimal performance
+- **📊 Professional Reports**: Generates beautiful, interactive HTML reports
+- **🎯 Git Integration**: Analyzes specific commits, uncommitted changes, or entire projects
+- **🔧 Highly Configurable**: Customize analysis techniques, confidence weights, and output formats
+- **🚀 Single Entry Point**: Simple CLI interface with powerful capabilities
+
+## 🚀 Quick Start
+
+### Installation
+
+```bash
+# Clone the repository
+git clone https://github.com/rippleit/rippleit.git
+cd rippleit
+
+# Install dependencies
+pip install -r requirements.txt
+
+# Install as a package (optional)
+pip install -e .
+```
+
+### Basic Usage
+
+```bash
+# Analyze uncommitted changes
+rippleit
+
+# Analyze specific commit
+rippleit --commit HEAD~1
+
+# Analyze specific files
+rippleit --files MainActivity.kt Utils.kt
+
+# Generate HTML report
+rippleit --format html --output reports/
+
+# Analyze with custom configuration
+rippleit --project /path/to/project --max-workers 8
+```
+
+## 📊 Analysis Techniques
+
+RippleIt combines multiple analysis approaches for comprehensive coverage:
+
+| Technique | Accuracy | Description |
+|-----------|----------|-------------|
+| **Text Grep** | 60% | Fast pattern matching for quick analysis |
+| **Python Dependency** | 85% | Custom dependency tracking |
+| **AST/PSI** | 98% | IntelliJ PSI for semantic understanding |
+| **K2 FIR** | 99% | Kotlin K2 compiler Frontend IR |
+| **ANTLR** | 95% | Grammar-based parsing for precise syntax |
+| **Inga** | 90% | Automated impact visualization |
+| **Depends-Kotlin** | 97% | Cross-language dependency extraction |
+| **Call Graph** | 92% | Advanced dependency chain analysis |
+
+## 📈 Report Features
+
+### Interactive HTML Reports
+- **📊 Executive Dashboard**: Key metrics at a glance
+- **🔍 Filterable Findings**: Filter by severity, analyzer, confidence
+- **📈 Visual Charts**: Technique comparison and confidence distribution
+- **📤 Export Options**: JSON, CSV, and print-friendly formats
+- **📱 Responsive Design**: Works on desktop and mobile
+
+### Report Sections
+1. **Executive Summary**: High-level metrics and critical issues
+2. **Detailed Findings**: Complete list with filtering and sorting
+3. **Technique Comparison**: Performance and accuracy comparison
+4. **Export Options**: Multiple output formats for integration
+
+## 🛠️ Configuration
+
+### Project Configuration
+
+Create a `rippleit.yml` file in your project root:
+
+```yaml
+project_root: "."
+output_dir: "./rippleit_reports"
+
+analysis_config:
+  parallel_execution: true
+  max_workers: 4
+  timeout_seconds: 300
+  
+  techniques:
+    text_grep:
+      enabled: true
+      confidence_weight: 0.6
+    python_dependency:
+      enabled: true
+      confidence_weight: 0.85
+    ast_psi:
+      enabled: true
+      confidence_weight: 0.98
+
+file_filters:
+  include_patterns:
+    - "**/*.kt"
+    - "**/*.java"
+    - "**/*.py"
+  exclude_patterns:
+    - "**/build/**"
+    - "**/target/**"
+    - "**/node_modules/**"
+  max_file_size_mb: 10
+```
+
+## 📖 Command Line Interface
+
+### Basic Commands
+
+```bash
+# Show help
+rippleit --help
+
+# Analyze current changes
+rippleit
+
+# Analyze specific commit
+rippleit --commit HEAD~1
+
+# Analyze specific files
+rippleit --files file1.kt file2.kt
+
+# Analyze uncommitted changes
+rippleit --uncommitted
+```
+
+### Output Options
+
+```bash
+# Generate HTML report (default)
+rippleit --format html
+
+# Generate JSON report
+rippleit --format json
+
+# Generate Markdown report
+rippleit --format markdown
+
+# Generate text report
+rippleit --format text
+```
+
+### Performance Options
+
+```bash
+# Run with more workers
+rippleit --max-workers 8
+
+# Set timeout for analysis
+rippleit --timeout 600
+
+# Run sequentially (disable parallel)
+rippleit --no-parallel
+```
+
+## 🏗️ Architecture
+
+```
+RippleIt/
+├── 🔧 Core Engine          # Main analysis orchestrator
+├── 🔍 Analysis Techniques  # Multiple analysis approaches
+├── 📊 Reporting System     # HTML, JSON, Markdown outputs
+├── 💻 CLI Interface        # Command-line interface
+├── ⚙️ Configuration        # Flexible configuration system
+└── 🧪 Testing Suite        # Comprehensive test coverage
+```
+
+### Core Components
+
+- **RippleItAnalyzer**: Main orchestrator that coordinates all techniques
+- **Analysis Techniques**: Modular analyzers for different approaches
+- **HTMLReporter**: Professional report generation with interactive features
+- **ProjectConfig**: Flexible configuration system
+- **CLI Interface**: Single entry point with comprehensive options
+
+## 🔧 Development
+
+### Setup Development Environment
+
+```bash
+# Clone repository
+git clone https://github.com/rippleit/rippleit.git
+cd rippleit
+
+# Create virtual environment
+python -m venv venv
+source venv/bin/activate  # On Windows: venv\Scripts\activate
+
+# Install development dependencies
+pip install -e ".[dev,security,performance]"
+
+# Run tests
+pytest tests/
+
+# Run linting
+flake8 rippleit/
+black rippleit/
+mypy rippleit/
+```
+
+### Running Tests
+
+```bash
+# Run all tests
+pytest
+
+# Run with coverage
+pytest --cov=rippleit --cov-report=html
+
+# Run specific test file
+pytest tests/test_analyzer.py
+
+# Run integration tests
+pytest tests/integration/
+```
+
+## 📚 Documentation
+
+- [**Quick Start Guide**](docs/quick-start.md)
+- [**Configuration Reference**](docs/configuration.md)
+- [**Analysis Techniques**](docs/techniques.md)
+- [**Report Formats**](docs/reports.md)
+- [**API Reference**](docs/api.md)
+- [**Contributing Guide**](docs/contributing.md)
+
+## 🤝 Contributing
+
+We welcome contributions! Please see our [Contributing Guide](docs/contributing.md) for details.
+
+### Development Workflow
+
+1. Fork the repository
+2. Create a feature branch
+3. Make your changes
+4. Add tests
+5. Run the test suite
+6. Submit a pull request
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+
+## 🙏 Acknowledgments
+
+- **IntelliJ Platform**: For PSI (Program Structure Interface) inspiration
+- **Kotlin Team**: For K2 compiler and language features
+- **Open Source Community**: For various analysis tools and libraries
+
+## 📞 Support
+
+- **GitHub Issues**: [Report bugs and request features](https://github.com/rippleit/rippleit/issues)
+- **Documentation**: [Read the docs](https://rippleit.readthedocs.io/)
+- **Community**: [Join our discussions](https://github.com/rippleit/rippleit/discussions)
+
+---
+
+**RippleIt** - Because every change creates ripples. 🌊
+
+

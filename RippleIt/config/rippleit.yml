@@ -1,0 +1,171 @@
+# RippleIt Configuration File
+# Advanced Code Impact Analysis Tool
+
+# Project settings
+project_root: "."
+output_dir: "./rippleit_reports"
+
+# Analysis configuration
+analysis_config:
+  # Enable parallel execution for better performance
+  parallel_execution: true
+  max_workers: 4
+  timeout_seconds: 300
+  
+  # Analysis techniques with confidence weights
+  techniques:
+    text_grep:
+      enabled: true
+      confidence_weight: 0.6
+      parameters:
+        max_file_size_mb: 10
+    
+    python_dependency:
+      enabled: true
+      confidence_weight: 0.85
+      parameters:
+        include_inheritance: true
+        include_interfaces: true
+    
+    ast_psi:
+      enabled: true
+      confidence_weight: 0.98
+      parameters:
+        semantic_analysis: true
+        cross_file_resolution: true
+    
+    k2_fir:
+      enabled: true
+      confidence_weight: 0.99
+      parameters:
+        frontend_ir_analysis: true
+        type_inference: true
+    
+    antlr:
+      enabled: true
+      confidence_weight: 0.95
+      parameters:
+        grammar_parsing: true
+        syntax_analysis: true
+    
+    inga:
+      enabled: true
+      confidence_weight: 0.90
+      parameters:
+        impact_visualization: true
+        dependency_graphs: true
+    
+    depends_kotlin:
+      enabled: true
+      confidence_weight: 0.97
+      parameters:
+        cross_language_analysis: true
+        dependency_extraction: true
+    
+    call_graph:
+      enabled: true
+      confidence_weight: 0.92
+      parameters:
+        recursive_analysis: true
+        dependency_chains: true
+
+# File filtering configuration
+file_filters:
+  # Include patterns for analysis
+  include_patterns:
+    - "**/*.kt"
+    - "**/*.java"
+    - "**/*.py"
+    - "**/*.js"
+    - "**/*.ts"
+  
+  # Exclude patterns
+  exclude_patterns:
+    - "**/build/**"
+    - "**/target/**"
+    - "**/node_modules/**"
+    - "**/.git/**"
+    - "**/venv/**"
+    - "**/__pycache__/**"
+    - "**/dist/**"
+    - "**/out/**"
+    - "**/.gradle/**"
+    - "**/.maven/**"
+  
+  # File size limits
+  max_file_size_mb: 10
+  
+  # Supported file extensions
+  supported_extensions:
+    - ".kt"
+    - ".java"
+    - ".py"
+    - ".js"
+    - ".ts"
+    - ".jsx"
+    - ".tsx"
+
+# Reporting configuration
+reporting:
+  # Default output format
+  default_format: "html"
+  
+  # Report templates
+  templates:
+    html:
+      include_charts: true
+      interactive_filters: true
+      export_options: true
+    
+    json:
+      pretty_print: true
+      include_metadata: true
+    
+    markdown:
+      include_toc: true
+      code_blocks: true
+    
+    text:
+      max_findings: 100
+      include_summary: true
+
+# Git integration
+git:
+  # Default commit range
+  default_range: "HEAD~1..HEAD"
+  
+  # Include uncommitted changes by default
+  include_uncommitted: true
+  
+  # File change detection
+  detect_renames: true
+  detect_copies: true
+
+# Performance settings
+performance:
+  # Memory limits
+  max_memory_mb: 1024
+  
+  # Cache settings
+  enable_caching: true
+  cache_dir: "./.rippleit_cache"
+  cache_ttl_hours: 24
+  
+  # Progress reporting
+  show_progress: true
+  progress_interval: 1.0
+
+# Logging configuration
+logging:
+  level: "INFO"
+  format: "%(asctime)s - %(name)s - %(levelname)s - %(message)s"
+  
+  # Log to file
+  file_logging: true
+  log_file: "./rippleit.log"
+  
+  # Console output
+  console_logging: true
+  verbose: false
+
+

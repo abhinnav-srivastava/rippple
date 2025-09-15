@@ -1,0 +1,214 @@
+# Unified Comprehensive Analysis Configuration
+
+# Analysis Techniques Configuration
+techniques:
+  ast_psi:
+    enabled: true
+    confidence_weight: 0.98
+    max_depth: 15
+    include_tests: false
+    timeout_seconds: 300
+    
+  k2_fir:
+    enabled: true
+    confidence_weight: 0.99
+    include_tests: false
+    compiler_version: "1.9.23"
+    timeout_seconds: 600
+    
+  python_dependency:
+    enabled: true
+    confidence_weight: 0.85
+    quick_mode: true
+    max_files: 1000
+    patterns:
+      - "class"
+      - "fun"
+      - "val"
+      - "var"
+      - "import"
+      - "package"
+      
+  antlr:
+    enabled: true
+    confidence_weight: 0.95
+    grammar_version: "1.9"
+    max_parse_time: 30
+    include_comments: false
+    
+  text_grep:
+    enabled: true
+    confidence_weight: 0.60
+    patterns:
+      - "TODO"
+      - "FIXME"
+      - "XXX"
+      - "HACK"
+      - "BUG"
+      - "WARNING"
+    case_sensitive: false
+    max_matches_per_file: 50
+    
+  inga:
+    enabled: true
+    confidence_weight: 0.90
+    output_format: "json"
+    max_depth: 15
+    include_tests: false
+    timeout_seconds: 120
+    
+  depends_kotlin:
+    enabled: true
+    confidence_weight: 0.97
+    cross_language: true
+    include_external: false
+    max_analysis_time: 300
+    
+  call_graph:
+    enabled: true
+    confidence_weight: 0.92
+    max_chain_length: 10
+    include_lambdas: true
+    include_inline: false
+
+# Unified Scoring Configuration
+unified_scoring:
+  agreement_threshold: 0.7
+  confidence_threshold: 0.8
+  cross_validation: true
+  weight_by_accuracy: true
+  minimum_techniques: 2
+  
+# Confidence Scoring Weights
+confidence_weights:
+  technique_agreement: 0.4
+  historical_accuracy: 0.3
+  context_validation: 0.2
+  expert_validation: 0.1
+
+# Reporting Configuration
+reporting:
+  html_template: "comprehensive.html"
+  include_interactive: true
+  max_findings_displayed: 100
+  generate_dashboard: true
+  include_code_snippets: true
+  include_dependency_graphs: true
+  export_formats: ["html", "json", "csv"]
+  
+# Output Configuration
+output:
+  directory: "reports"
+  filename_template: "unified-analysis-{timestamp}"
+  include_metadata: true
+  compress_large_reports: true
+  max_report_size_mb: 50
+
+# Performance Configuration
+performance:
+  max_parallel_workers: 8
+  memory_limit_mb: 4096
+  timeout_per_technique: 300
+  cache_results: true
+  cache_directory: ".analysis_cache"
+  
+# File Filtering
+file_filters:
+  include_patterns:
+    - "**/*.kt"
+    - "**/*.java"
+    - "**/*.xml"
+    - "**/*.gradle"
+    - "**/*.gradle.kts"
+    
+  exclude_patterns:
+    - "**/test/**"
+    - "**/tests/**"
+    - "**/*Test.kt"
+    - "**/*Tests.kt"
+    - "**/build/**"
+    - "**/.gradle/**"
+    - "**/node_modules/**"
+    - "**/target/**"
+    - "**/.idea/**"
+    - "**/out/**"
+    
+  max_file_size_kb: 1024
+  skip_binary_files: true
+
+# Severity Classification
+severity_classification:
+  critical:
+    - "security_vulnerability"
+    - "data_loss"
+    - "system_crash"
+    - "performance_critical"
+    
+  high:
+    - "breaking_change"
+    - "api_incompatibility"
+    - "memory_leak"
+    - "performance_degradation"
+    
+  medium:
+    - "code_smell"
+    - "maintainability_issue"
+    - "style_violation"
+    - "potential_bug"
+    
+  low:
+    - "suggestion"
+    - "optimization_opportunity"
+    - "documentation_issue"
+    - "style_preference"
+
+# Integration Configuration
+integrations:
+  git:
+    enabled: true
+    detect_merge_conflicts: true
+    analyze_commit_messages: false
+    
+  ci_cd:
+    enabled: false
+    fail_on_critical: true
+    fail_on_high: false
+    
+  notifications:
+    slack:
+      enabled: false
+      webhook_url: ""
+      channel: "#dev-alerts"
+      
+    teams:
+      enabled: false
+      webhook_url: ""
+      
+    email:
+      enabled: false
+      smtp_server: ""
+      recipients: []
+
+# Learning and Improvement
+learning:
+  track_false_positives: true
+  track_false_negatives: true
+  improve_patterns: true
+  user_feedback_enabled: true
+  
+# Advanced Features
+advanced:
+  machine_learning:
+    enabled: false
+    model_path: "models/"
+    retrain_threshold: 100
+    
+  incremental_analysis:
+    enabled: true
+    cache_dependencies: true
+    smart_rebuild: true
+    
+  distributed_analysis:
+    enabled: false
+    worker_nodes: []
+    coordinator_url: ""
