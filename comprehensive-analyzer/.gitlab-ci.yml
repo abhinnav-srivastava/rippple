@@ -1,0 +1,369 @@
+# Comprehensive GitLab CI Pipeline for Kotlin HMI Apps
+# Combines static analysis, impact analysis, and testing
+
+stages:
+  - setup
+  - static-analysis
+  - impact-analysis
+  - testing
+  - reporting
+  - notification
+
+variables:
+  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
+  GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
+  CACHE_KEY: "gradle-cache-v1"
+
+# Cache configuration
+cache:
+  key: "$CACHE_KEY"
+  paths:
+    - .gradle/wrapper
+    - .gradle/caches
+    - build/
+    - kotlin-psi-analyzer/build/
+    - call-graph-analyzer/build/
+    - reports/
+
+# Setup stage - prepare environment
+setup:
+  stage: setup
+  image: openjdk:11-jdk
+  before_script:
+    - apt-get update && apt-get install -y curl jq yq
+    - chmod +x scripts/*.sh
+    - mkdir -p reports
+  script:
+    - echo "🔧 Setting up comprehensive analysis environment..."
+    - ./scripts/setup.sh
+    - echo "✅ Environment setup completed"
+  artifacts:
+    paths:
+      - reports/
+    expire_in: 1 hour
+  only:
+    - merge_requests
+    - main
+    - develop
+
+# Static Analysis Job
+static_analysis:
+  stage: static-analysis
+  image: openjdk:11-jdk
+  dependencies:
+    - setup
+  before_script:
+    - apt-get update && apt-get install -y curl jq yq
+    - chmod +x scripts/*.sh
+  script:
+    - echo "🔍 Running static analysis..."
+    - ./scripts/static-analysis.sh --fail-on-issues
+    - echo "✅ Static analysis completed"
+  artifacts:
+    reports:
+      codequality: reports/code-quality.json
+      junit: reports/static-analysis-junit.xml
+    paths:
+      - reports/static-analysis-report.html
+      - reports/static-analysis-summary.json
+      - reports/detekt-report.html
+      - reports/ktlint-report.html
+      - reports/android-lint-report.html
+    expire_in: 1 week
+  only:
+    - merge_requests
+    - main
+    - develop
+  allow_failure: true
+
+# Impact Analysis Job
+impact_analysis:
+  stage: impact-analysis
+  image: openjdk:11-jdk
+  dependencies:
+    - setup
+  before_script:
+    - apt-get update && apt-get install -y curl jq yq
+    - chmod +x scripts/*.sh
+  script:
+    - echo "🔍 Running impact analysis..."
+    - |
+      if [ "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" ]; then
+        ./scripts/impact-analysis.sh \
+          --from "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" \
+          --to "$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME" \
+          --fail-on-critical
+      else
+        ./scripts/impact-analysis.sh \
+          --from "HEAD~1" \
+          --to "HEAD" \
+          --fail-on-critical
+      fi
+    - echo "✅ Impact analysis completed"
+  artifacts:
+    reports:
+      junit: reports/impact-analysis-junit.xml
+    paths:
+      - reports/impact-analysis-report.html
+      - reports/impact-analysis-summary.json
+      - reports/inga-report.html
+      - reports/inga-report.json
+      - reports/call-graph-report.json
+    expire_in: 1 week
+  only:
+    - merge_requests
+    - main
+  allow_failure: true
+
+# Testing Job
+testing:
+  stage: testing
+  image: openjdk:11-jdk
+  dependencies:
+    - setup
+  script:
+    - echo "🧪 Running tests..."
+    - ./gradlew test --continue
+    - echo "✅ Tests completed"
+  artifacts:
+    reports:
+      junit: build/test-results/test/test-results.xml
+    paths:
+      - build/reports/tests/
+    expire_in: 1 week
+  only:
+    - merge_requests
+    - main
+    - develop
+  allow_failure: true
+
+# Generate Reports Job
+generate_reports:
+  stage: reporting
+  image: openjdk:11-jdk
+  dependencies:
+    - static_analysis
+    - impact_analysis
+    - testing
+  before_script:
+    - apt-get update && apt-get install -y curl jq yq
+    - chmod +x scripts/*.sh
+  script:
+    - echo "📊 Generating comprehensive reports..."
+    - ./scripts/generate-reports.sh
+    - echo "✅ Reports generated"
+  artifacts:
+    paths:
+      - reports/comprehensive-report.html
+      - reports/comprehensive-summary.json
+      - reports/dashboard-data.json
+    expire_in: 1 month
+    reports:
+      junit: reports/comprehensive-junit.xml
+  only:
+    - merge_requests
+    - main
+
+# Comment on Merge Request
+comment_mr:
+  stage: notification
+  image: curlimages/curl:latest
+  dependencies:
+    - generate_reports
+  before_script:
+    - apt-get update && apt-get install -y jq
+  script:
+    - echo "💬 Posting analysis results to merge request..."
+    - |
+      # Read analysis results
+      STATIC_SUMMARY=$(cat reports/static-analysis-summary.json)
+      IMPACT_SUMMARY=$(cat reports/impact-analysis-summary.json)
+      
+      # Extract key metrics
+      STATIC_ISSUES=$(echo "$STATIC_SUMMARY" | jq -r '.total_issues // 0')
+      CRITICAL_IMPACTS=$(echo "$IMPACT_SUMMARY" | jq -r '.summary.critical_impacts // 0')
+      HIGH_IMPACTS=$(echo "$IMPACT_SUMMARY" | jq -r '.summary.high_impacts // 0')
+      TOTAL_IMPACTED=$(echo "$IMPACT_SUMMARY" | jq -r '.summary.total_impacted // 0')
+      
+      # Create comment content
+      COMMENT_BODY="## 📊 Comprehensive Analysis Results
+      
+      ### 🔍 Static Analysis
+      - **Total Issues**: $STATIC_ISSUES
+      - **Report**: [View Static Analysis Report](artifacts/static-analysis-report.html)
+      
+      ### 🔗 Impact Analysis
+      - **Total Impacted Elements**: $TOTAL_IMPACTED
+      - **Critical Impacts**: $CRITICAL_IMPACTS
+      - **High Impacts**: $HIGH_IMPACTS
+      - **Report**: [View Impact Analysis Report](artifacts/impact-analysis-report.html)
+      
+      ### 📋 Recommendations"
+      
+      # Add recommendations based on results
+      if [ "$CRITICAL_IMPACTS" -gt 0 ]; then
+        COMMENT_BODY="$COMMENT_BODY
+      
+      ⚠️ **CRITICAL IMPACTS DETECTED!**
+      - Run full test suite before merging
+      - Notify all affected teams
+      - Review critical paths carefully"
+      fi
+      
+      if [ "$STATIC_ISSUES" -gt 10 ]; then
+        COMMENT_BODY="$COMMENT_BODY
+      
+      📝 **Code Quality Issues**
+      - Consider addressing static analysis findings
+      - Review code quality metrics"
+      fi
+      
+      COMMENT_BODY="$COMMENT_BODY
+      
+      ### 📊 Full Reports
+      - [Comprehensive Report](artifacts/comprehensive-report.html)
+      - [Static Analysis](artifacts/static-analysis-report.html)
+      - [Impact Analysis](artifacts/impact-analysis-report.html)
+      
+      ---
+      *Generated by Comprehensive Analysis Pipeline*"
+      
+      # Post comment to merge request
+      curl -X POST \
+        --header "PRIVATE-TOKEN: $GITLAB_TOKEN" \
+        --header "Content-Type: application/json" \
+        --data "{\"body\":\"$COMMENT_BODY\"}" \
+        "$CI_API_V4_URL/projects/$CI_PROJECT_ID/merge_requests/$CI_MERGE_REQUEST_IID/notes"
+      
+      echo "✅ Comment posted to merge request"
+  only:
+    - merge_requests
+  when: manual
+  allow_failure: true
+
+# Notify Teams about Critical Issues
+notify_critical_issues:
+  stage: notification
+  image: curlimages/curl:latest
+  dependencies:
+    - generate_reports
+  script:
+    - echo "🚨 Checking for critical issues..."
+    - |
+      # Read impact analysis results
+      IMPACT_SUMMARY=$(cat reports/impact-analysis-summary.json)
+      CRITICAL_IMPACTS=$(echo "$IMPACT_SUMMARY" | jq -r '.summary.critical_impacts // 0')
+      
+      if [ "$CRITICAL_IMPACTS" -gt 0 ]; then
+        echo "🚨 CRITICAL IMPACTS DETECTED: $CRITICAL_IMPACTS"
+        
+        # Send Slack notification (if configured)
+        if [ -n "$SLACK_WEBHOOK_URL" ]; then
+          curl -X POST \
+            --header "Content-Type: application/json" \
+            --data "{
+              \"text\": \"🚨 Critical impact issues detected in MR $CI_MERGE_REQUEST_IID\",
+              \"blocks\": [
+                {
+                  \"type\": \"section\",
+                  \"text\": {
+                    \"type\": \"mrkdwn\",
+                    \"text\": \"*Critical Impacts:* $CRITICAL_IMPACTS\\n*Branch:* $CI_MERGE_REQUEST_SOURCE_BRANCH_NAME\\n*MR:* <$CI_MERGE_REQUEST_PROJECT_URL/-/merge_requests/$CI_MERGE_REQUEST_IID|#$CI_MERGE_REQUEST_IID>\\n*Report:* <$CI_PIPELINE_URL/-/jobs/$CI_JOB_ID/artifacts/file/reports/impact-analysis-report.html|View Report>\"
+                  }
+                }
+              ]
+            }" \
+            "$SLACK_WEBHOOK_URL"
+        fi
+        
+        # Send Teams notification (if configured)
+        if [ -n "$TEAMS_WEBHOOK_URL" ]; then
+          curl -X POST \
+            --header "Content-Type: application/json" \
+            --data "{
+              \"@type\": \"MessageCard\",
+              \"@context\": \"http://schema.org/extensions\",
+              \"themeColor\": \"FF0000\",
+              \"summary\": \"Critical Impact Issues Detected\",
+              \"sections\": [{
+                \"activityTitle\": \"🚨 Critical Impact Issues Detected\",
+                \"activitySubtitle\": \"MR #$CI_MERGE_REQUEST_IID: $CI_MERGE_REQUEST_TITLE\",
+                \"facts\": [{
+                  \"name\": \"Critical Impacts\",
+                  \"value\": \"$CRITICAL_IMPACTS\"
+                }, {
+                  \"name\": \"Branch\",
+                  \"value\": \"$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME\"
+                }, {
+                  \"name\": \"Report\",
+                  \"value\": \"[View Impact Report]($CI_PIPELINE_URL/-/jobs/$CI_JOB_ID/artifacts/file/reports/impact-analysis-report.html)\"
+                }],
+                \"markdown\": true
+              }]
+            }" \
+            "$TEAMS_WEBHOOK_URL"
+        fi
+      else
+        echo "✅ No critical issues detected"
+      fi
+  only:
+    - merge_requests
+  when: on_failure
+  allow_failure: true
+
+# Security Scan (optional)
+security_scan:
+  stage: static-analysis
+  image: openjdk:11-jdk
+  dependencies:
+    - setup
+  script:
+    - echo "🔒 Running security scan..."
+    - ./gradlew dependencyCheckAnalyze --continue || true
+    - echo "✅ Security scan completed"
+  artifacts:
+    paths:
+      - build/reports/dependency-check-report.html
+    expire_in: 1 week
+  only:
+    - merge_requests
+    - main
+  allow_failure: true
+
+# Performance Analysis (optional)
+performance_analysis:
+  stage: static-analysis
+  image: openjdk:11-jdk
+  dependencies:
+    - setup
+  script:
+    - echo "⚡ Running performance analysis..."
+    - ./gradlew jacocoTestReport --continue || true
+    - echo "✅ Performance analysis completed"
+  artifacts:
+    paths:
+      - build/reports/jacoco/test/html/
+    expire_in: 1 week
+  only:
+    - merge_requests
+    - main
+  allow_failure: true
+
+# Deploy Reports to GitLab Pages (optional)
+pages:
+  stage: reporting
+  dependencies:
+    - generate_reports
+  script:
+    - echo "📄 Deploying reports to GitLab Pages..."
+    - mkdir public
+    - cp reports/*.html public/
+    - cp reports/*.json public/
+    - echo "✅ Reports deployed to GitLab Pages"
+  artifacts:
+    paths:
+      - public
+    expire_in: 1 month
+  only:
+    - main
+  when: manual
